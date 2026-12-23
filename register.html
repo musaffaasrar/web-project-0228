@@ -163,7 +163,16 @@
         document.getElementById("budgetVal").innerText = "Rs. " + this.value;
     });
 
+    let touched = {};
+    let submitted = false;
+
     function setError(inputId, errId, msg){
+        
+        if(!touched[inputId] && !submitted){
+            document.getElementById(errId).innerText = "";
+            document.getElementById(inputId).classList.remove("invalid");
+            return true;
+        }
         document.getElementById(errId).innerText = msg;
         let inp = document.getElementById(inputId);
         if(msg){
@@ -178,7 +187,7 @@
     function validateName(){
         let name = document.getElementById("fullname").value.trim();
         if(name.length < 3){
-            return setError("fullname","nameErr","Name kam se kam 3 letters ka ho");
+            return setError("fullname","nameErr","Please enter your full name (min 3 characters)");
         }
         return setError("fullname","nameErr","");
     }
@@ -187,7 +196,7 @@
         let email = document.getElementById("email").value.trim();
         let emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if(!emailPattern.test(email)){
-            return setError("email","emailErr","Sahi email likho - you@gmail.com");
+            return setError("email","emailErr","Please enter a valid email address");
         }
         return setError("email","emailErr","");
     }
@@ -195,7 +204,7 @@
     function validatePass(){
         let pass = document.getElementById("password").value;
         if(pass.length < 6){
-            return setError("password","passErr","Password kam se kam 6 characters ka ho");
+            return setError("password","passErr","Password must be at least 6 characters");
         }
         return setError("password","passErr","");
     }
@@ -203,7 +212,7 @@
     function validateGuests(){
         let guests = document.getElementById("guests").value;
         if(guests < 1 || guests > 10){
-            return setError("guests","guestErr","1 se 10 ke darmiyan likho");
+            return setError("guests","guestErr","Please enter between 1 to 10");
         }
         return setError("guests","guestErr","");
     }
@@ -212,9 +221,9 @@
         let dateVal = document.getElementById("date").value;
         let today = new Date().toISOString().split("T")[0];
         if(!dateVal){
-            return setError("date","dateErr","Date select karo");
+            return setError("date","dateErr","Please select a date");
         } else if(dateVal < today){
-            return setError("date","dateErr","Purani date nahi select kar sakte");
+            return setError("date","dateErr","Past date is not allowed");
         }
         return setError("date","dateErr","");
     }
@@ -222,7 +231,7 @@
     function validateTime(){
         let timeVal = document.getElementById("time").value;
         if(timeVal && (timeVal < "10:00" || timeVal > "20:00")){
-            return setError("time","timeErr","Time 10am se 8pm ke darmiyan ho");
+            return setError("time","timeErr","Please select time between 10:00 AM - 8:00 PM");
         }
         return setError("time","timeErr","");
     }
@@ -230,7 +239,8 @@
     function validateTerms(){
         let terms = document.getElementById("terms");
         if(!terms.checked){
-            document.getElementById("termsErr").innerText = "Please terms ko agree karo";
+            if(!submitted) return true;
+            document.getElementById("termsErr").innerText = "Please agree to the terms to continue";
             return false;
         } else {
             document.getElementById("termsErr").innerText = "";
@@ -238,30 +248,44 @@
         }
     }
 
+    function markTouched(id, fn){
+        return function(){
+            touched[id] = true;
+            fn();
+        }
+    }
+
     
-    document.getElementById("fullname").addEventListener("input", validateName);
-    document.getElementById("fullname").addEventListener("blur", validateName);
+    document.getElementById("fullname").addEventListener("input", markTouched("fullname", validateName));
+    document.getElementById("fullname").addEventListener("blur", markTouched("fullname", validateName));
 
-    document.getElementById("email").addEventListener("input", validateEmail);
-    document.getElementById("email").addEventListener("blur", validateEmail);
+    document.getElementById("email").addEventListener("input", markTouched("email", validateEmail));
+    document.getElementById("email").addEventListener("blur", markTouched("email", validateEmail));
 
-    document.getElementById("password").addEventListener("input", validatePass);
-    document.getElementById("password").addEventListener("blur", validatePass);
+    document.getElementById("password").addEventListener("input", markTouched("password", validatePass));
+    document.getElementById("password").addEventListener("blur", markTouched("password", validatePass));
 
-    document.getElementById("guests").addEventListener("input", validateGuests);
-    document.getElementById("guests").addEventListener("blur", validateGuests);
+    document.getElementById("guests").addEventListener("input", markTouched("guests", validateGuests));
+    document.getElementById("guests").addEventListener("blur", markTouched("guests", validateGuests));
 
-    document.getElementById("date").addEventListener("change", validateDate);
-    document.getElementById("date").addEventListener("blur", validateDate);
+    document.getElementById("date").addEventListener("change", markTouched("date", validateDate));
+    document.getElementById("date").addEventListener("blur", markTouched("date", validateDate));
 
-    document.getElementById("time").addEventListener("change", validateTime);
-    document.getElementById("time").addEventListener("blur", validateTime);
+    document.getElementById("time").addEventListener("change", markTouched("time", validateTime));
+    document.getElementById("time").addEventListener("blur", markTouched("time", validateTime));
 
     document.getElementById("terms").addEventListener("change", validateTerms);
 
-    
     document.getElementById("regForm").addEventListener("submit", function(e){
         e.preventDefault();
+        submitted = true;
+        touched["fullname"] = true;
+        touched["email"] = true;
+        touched["password"] = true;
+        touched["guests"] = true;
+        touched["date"] = true;
+        touched["time"] = true;
+
         let name = document.getElementById("fullname").value.trim();
 
         let v1 = validateName();
@@ -273,13 +297,15 @@
         let v7 = validateTerms();
 
         if(v1 && v2 && v3 && v4 && v5 && v6 && v7){
-            document.getElementById("successMsg").innerText = "Thank you " + name + "! Your booking is registered successfully 💄";
+            document.getElementById("successMsg").innerText = "Thank you " + name + "! Your booking is registered successfully.";
             document.getElementById("regForm").reset();
             document.getElementById("budgetVal").innerText = "Rs. 5000";
+            touched = {};
+            submitted = false;
+            document.querySelectorAll(".err").forEach(el => el.innerText = "");
+            document.querySelectorAll(".invalid").forEach(el => el.classList.remove("invalid"));
         } else {
             document.getElementById("successMsg").innerText = "";
         }
     });
 </script>
-</body>
-</html>

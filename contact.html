@@ -27,7 +27,7 @@
             <p>Have a question about bridal booking, prices or services? Message us anytime.</p>
 
             <div class="info-card">
-                <span>📍</span>
+                <span></span>
                 <div>
                     <h4>Our Salon</h4>
                     <p>Main Boulevard, Gulberg III, Lahore, Pakistan</p>
@@ -35,7 +35,7 @@
             </div>
 
             <div class="info-card">
-                <span>📞</span>
+                <span></span>
                 <div>
                     <h4>Phone / WhatsApp</h4>
                     <p>0300-1234567</p>
@@ -43,7 +43,7 @@
             </div>
 
             <div class="info-card">
-                <span>📧</span>
+                <span></span>
                 <div>
                     <h4>Email</h4>
                     <p>blushandbloom@gmail.com</p>
@@ -51,7 +51,7 @@
             </div>
 
             <div class="info-card">
-                <span>⏰</span>
+                <span></span>
                 <div>
                     <h4>Timing</h4>
                     <p>Mon - Sat: 11am to 9pm<br>Sunday: Closed</p>
@@ -70,15 +70,15 @@
             <form id="contactForm" novalidate>
                 <label for="name">Your Name *</label>
                 <input type="text" id="name" name="name" placeholder="Enter your name">
-                <span class="error" id="nameError">Name kam se kam 3 letters ka hona chahiye</span>
+                <span class="error" id="nameError">Please enter your full name (min 3 characters)</span>
 
                 <label for="email">Email *</label>
                 <input type="text" id="email" name="email" placeholder="Enter your email e.g. ayesha@gmail.com">
-                <span class="error" id="emailError">Sahi email likho, jaise ayesha@gmail.com</span>
+                <span class="error" id="emailError">Please enter a valid email address</span>
 
                 <label for="phone">Phone Number *</label>
                 <input type="text" id="phone" name="phone" placeholder="03001234567">
-                <span class="error" id="phoneError">Phone 11 numbers ka hona chahiye, jaise 03001234567</span>
+                <span class="error" id="phoneError">Phone must be 11 digits, e.g. 03001234567</span>
 
                 <label for="service">Service You Want *</label>
                 <select id="service" name="service">
@@ -89,11 +89,11 @@
                     <option value="skin">Skin Care</option>
                     <option value="other">Other</option>
                 </select>
-                <span class="error" id="serviceError">Koi ek service select karo</span>
+                <span class="error" id="serviceError">Please select a service</span>
 
                 <label for="message">Your Message *</label>
                 <textarea id="message" name="message" rows="4" placeholder="Write your message..."></textarea>
-                <span class="error" id="messageError">Message kam se kam 10 letters ka likho</span>
+                <span class="error" id="messageError">Message must be at least 10 characters</span>
 
                 <button type="submit">Send Message</button>
                 <p class="success" id="successMsg">Thank you! Your message has been sent successfully. ❤️</p>
@@ -106,71 +106,95 @@
     </footer>
 
 <script>
-   
     let form = document.getElementById("contactForm");
+    let touched = {};
+    let submitted = false;
 
-    form.addEventListener("submit", function(event) {
-        event.preventDefault(); 
+    function showError(inputId, errId, isInvalid){
+        
+        if(!touched[inputId] && !submitted){
+            document.getElementById(errId).style.display = "none";
+            document.getElementById(inputId).classList.remove("error-border");
+            return true;
+        }
+        if(isInvalid){
+            document.getElementById(errId).style.display = "block";
+            document.getElementById(inputId).classList.add("error-border");
+            return false;
+        } else {
+            document.getElementById(errId).style.display = "none";
+            document.getElementById(inputId).classList.remove("error-border");
+            return true;
+        }
+    }
+
+    function validateName(){
+        let name = document.getElementById("name").value.trim();
+        return showError("name", "nameError", name.length < 3);
+    }
+    function validateEmail(){
+        let email = document.getElementById("email").value.trim();
+        let pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return showError("email", "emailError", !pattern.test(email));
+    }
+    function validatePhone(){
+        let phone = document.getElementById("phone").value.trim();
+        return showError("phone", "phoneError", phone.length !== 11 || isNaN(phone));
+    }
+    function validateService(){
+        let service = document.getElementById("service").value;
+        return showError("service", "serviceError", service === "");
+    }
+    function validateMessage(){
+        let message = document.getElementById("message").value.trim();
+        return showError("message", "messageError", message.length < 10);
+    }
+
+    function markTouched(id, fn){
+        return function(){
+            touched[id] = true;
+            fn();
+        }
+    }
 
     
-        let name = document.getElementById("name").value.trim();
-        let email = document.getElementById("email").value.trim();
-        let phone = document.getElementById("phone").value.trim();
-        let service = document.getElementById("service").value;
-        let message = document.getElementById("message").value.trim();
+    document.getElementById("name").addEventListener("input", markTouched("name", validateName));
+    document.getElementById("name").addEventListener("blur", markTouched("name", validateName));
 
-        let isValid = true; 
+    document.getElementById("email").addEventListener("input", markTouched("email", validateEmail));
+    document.getElementById("email").addEventListener("blur", markTouched("email", validateEmail));
 
-        
-        if (name.length < 3) {
-            document.getElementById("nameError").style.display = "block";
-            document.getElementById("name").classList.add("error-border");
-            isValid = false;
-        } else {
-            document.getElementById("nameError").style.display = "none";
-            document.getElementById("name").classList.remove("error-border");
-        }
+    document.getElementById("phone").addEventListener("input", markTouched("phone", validatePhone));
+    document.getElementById("phone").addEventListener("blur", markTouched("phone", validatePhone));
 
+    document.getElementById("service").addEventListener("change", markTouched("service", validateService));
+    document.getElementById("service").addEventListener("blur", markTouched("service", validateService));
 
-        if (email === "" || !email.includes("@") || !email.includes(".")) {
-            document.getElementById("emailError").style.display = "block";
-            document.getElementById("email").classList.add("error-border");
-            isValid = false;
-        } else {
-            document.getElementById("emailError").style.display = "none";
-            document.getElementById("email").classList.remove("error-border");
-        }
+    document.getElementById("message").addEventListener("input", markTouched("message", validateMessage));
+    document.getElementById("message").addEventListener("blur", markTouched("message", validateMessage));
 
-        if (phone.length !== 11 || isNaN(phone)) {
-            document.getElementById("phoneError").style.display = "block";
-            document.getElementById("phone").classList.add("error-border");
-            isValid = false;
-        } else {
-            document.getElementById("phoneError").style.display = "none";
-            document.getElementById("phone").classList.remove("error-border");
-        }
+    form.addEventListener("submit", function(event) {
+        event.preventDefault();
+        submitted = true;
+        touched["name"] = true;
+        touched["email"] = true;
+        touched["phone"] = true;
+        touched["service"] = true;
+        touched["message"] = true;
 
-        if (service === "") {
-            document.getElementById("serviceError").style.display = "block";
-            document.getElementById("service").classList.add("error-border");
-            isValid = false;
-        } else {
-            document.getElementById("serviceError").style.display = "none";
-            document.getElementById("service").classList.remove("error-border");
-        }
+        let v1 = validateName();
+        let v2 = validateEmail();
+        let v3 = validatePhone();
+        let v4 = validateService();
+        let v5 = validateMessage();
 
-        if (message.length < 10) {
-            document.getElementById("messageError").style.display = "block";
-            document.getElementById("message").classList.add("error-border");
-            isValid = false;
-        } else {
-            document.getElementById("messageError").style.display = "none";
-            document.getElementById("message").classList.remove("error-border");
-        }
-
-        if (isValid) {
+        if (v1 && v2 && v3 && v4 && v5) {
             document.getElementById("successMsg").style.display = "block";
-            form.reset(); 
+            form.reset();
+            touched = {};
+            submitted = false;
+            document.querySelectorAll(".error").forEach(el => el.style.display = "none");
+            document.querySelectorAll(".error-border").forEach(el => el.classList.remove("error-border"));
         } else {
             document.getElementById("successMsg").style.display = "none";
         }

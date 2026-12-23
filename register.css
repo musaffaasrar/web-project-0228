@@ -245,6 +245,30 @@ input.invalid {
     color: #999;
     margin-top: 12px;
 }
+/* Proper Error Format */
+.err{
+    color: #d32f2f;
+    font-size: 12.5px;
+    display: block;
+    margin-top: 5px;
+    min-height: 16px;
+    font-weight: 500;
+}
+.invalid{
+    border: 1.5px solid #d32f2f !important;
+    background: #fff5f5;
+    outline: none;
+}
+input:focus, select:focus, textarea:focus{
+    border-color: #c08497;
+    outline: none;
+}
+#successMsg{
+    color: #2e7d32;
+    font-weight: 600;
+    margin-top: 12px;
+    font-size: 14px;
+}
 @media(max-width: 900px) {
     .form-wrap { flex-direction: column; }
     .left-offer { position: static; }
