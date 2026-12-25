@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - Blush and Bloom</title>
+<link rel="stylesheet" href="dashboard.css">
+</head>
+
+<body>
+<div class="top"><b>Blush and Bloom</b><a href="home.html">Back to website</a></div>
+<main class="login box">
+  <div class="tabs"><button id="tUser" class="on">User Login</button><button id="tAdmin">Admin Login</button></div>
+  <form id="f">
+    <input id="name" placeholder="Full name" hidden>
+    <input id="email" type="email" placeholder="Email" required>
+    <input id="pass" type="password" placeholder="Password (min 6)" minlength="6" required>
+    <button class="full" id="go">Login</button>
+    <p class="msg" id="msg"></p>
+  </form>
+  <a class="link" id="toggle">New user? Create account</a>
+</main>
+
+<script src="auth.js"></script>
+<script>
+let admin = false, signup = false;
+const $ = id => document.getElementById(id);
+function draw()
+ {
+  $("tUser").className = admin ? "" : "on";
+  $("tAdmin").className = admin ? "on" : "";
+  $("name").hidden = !signup; $("name").required = signup;
+  $("go").textContent = signup ? "Create account" : "Login";
+  $("toggle").hidden = admin;
+  $("toggle").textContent = signup ? "Already have an account? Login" : "New user? Create account";
+  $("msg").textContent = "";
+}
+$("tUser").onclick = () => { admin = false; signup = false; draw(); };
+$("tAdmin").onclick = () => { admin = true; signup = false; draw(); };
+$("toggle").onclick = () => { signup = !signup; draw(); };
+$("f").onsubmit = e =>
+ {
+  e.preventDefault();
+  const email = $("email").value.trim().toLowerCase(), password = $("pass").value;
+  const users = load("bb_users");
+  if (admin) {
+    if (email !== ADMIN.email || password !== ADMIN.password) return $("msg").textContent = "Wrong admin email or password";
+    save("bb_session", { role: "admin", email });
+    return location.href = "admin.html";
+  }
+  let user = users.find(u => u.email === email);
+  if (signup) {
+    if (user) return $("msg").textContent = "This email already has an account";
+    user = { name: $("name").value.trim(), email, password };
+    save("bb_users", [...users, user]);
+  } else if (!user || user.password !== password) return $("msg").textContent = "Wrong email or password";
+  save("bb_session", { role: "user", email, name: user.name });
+  location.href = "dashboard.html";
+};
+</script>
+</body>
+</html>
