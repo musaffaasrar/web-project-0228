@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Blush and Bloom</title>
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<div class="top"><b>Admin Dashboard</b><div><a href="home.html">Website</a><a onclick="logout()">Logout</a></div></div>
+<main>
+  <div class="stats" id="stats"></div>
+  <section class="box"><h2>Bookings</h2><div class="scroll"><table id="bt"></table></div></section>
+  <section class="box"><h2>Messages</h2><div class="scroll"><table id="mt"></table></div></section>
+  <section class="box"><h2>Registered Users</h2><div class="scroll"><table id="ut"></table></div></section>
+</main>
+<script src="auth.js"></script>
+<script>
+need("admin");
+const table = (head, rows) => `<tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>` +
+  (rows.join("") || `<tr><td colspan="${head.length}">Nothing yet</td></tr>`);
+const cells = (...v) => v.map(x => `<td>${esc(x)}</td>`).join("");
+function render() {
+  const b = load("bb_bookings"), m = load("bb_messages"), u = load("bb_users");
+  stats.innerHTML = [["Bookings", b.length], ["Pending", b.filter(x => x.status === "Pending").length], ["Messages", m.length], ["Users", u.length]]
+    .map(([l, n]) => `<div class="box"><b>${n}</b>${l}</div>`).join("");
+  bt.innerHTML = table(["Name", "Email", "Service", "Date", "Time", "Product", "Qty", "Notes", "Status", ""], b.map(x =>
+    `<tr>${cells(x.name, x.email, x.service, x.date, x.time, x.product || "-", x.product ? x.qty : "-", x.notes)}
+    <td><select onchange="setStatus(${Number(x.id)}, this.value)">${["Pending", "Confirmed", "Done", "Cancelled"].map(s => `<option ${s === x.status ? "selected" : ""}>${s}</option>`).join("")}</select></td>
+    <td><button onclick="removeItem('bb_bookings', ${Number(x.id)})">Delete</button></td></tr>`));
+  mt.innerHTML = table(["Name", "Email", "Phone", "Service", "Message", ""], m.map(x =>
+    `<tr>${cells(x.name, x.email, x.phone, x.service, x.message)}<td><button onclick="removeItem('bb_messages', ${Number(x.id)})">Delete</button></td></tr>`));
+  ut.innerHTML = table(["Name", "Email"], u.map(x => `<tr>${cells(x.name, x.email)}</tr>`));
+}
+function setStatus(id, status) {
+  save("bb_bookings", load("bb_bookings").map(x => x.id === id ? { ...x, status } : x));
+  render();
+}
+function removeItem(key, id) {
+  save(key, load(key).filter(x => x.id !== id));
+  render();
+}
+render();
+</script>
+</body>
+</html>
