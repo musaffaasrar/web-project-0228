@@ -9,7 +9,7 @@
   const hook = (formId, read, ok, key) => {
     const f = document.getElementById(formId);
     if (!f) return;
-    // capture: form reset hone se pehle values parh lo
+   
     window.addEventListener("submit", e => {
       if (e.target !== f) return;
       const data = read();

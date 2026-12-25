@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Blush and Bloom</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{display:flex;min-height:100vh;background:#f8f8fb;color:#2e3a59}
+aside{width:230px;flex-shrink:0;background:#fff;border-right:1px solid #eee;padding:20px 0}
+aside h3{color:#ad1457;padding:0 22px 20px}
+aside a{display:block;padding:13px 22px;color:#777;cursor:pointer}
+aside a:hover,aside a.on{background:#fff0f5;color:#e91e63}
+main{flex:1;padding:25px;min-width:0;overflow-x:auto}
+h2{font-size:19px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px}
+.card{background:#fff;border:1px solid #eee;border-radius:8px;text-align:center;padding:22px 12px;box-shadow:0 2px 6px #0000000d;overflow-wrap:anywhere}
+.avatar{width:90px;height:90px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;background:#e91e63;color:#fff;font-size:34px}
+.card h4{font-size:18px;font-weight:500;margin-bottom:8px}
+.card p{font-size:14px;color:#777;margin-bottom:5px}
+button{margin-top:12px;padding:7px 14px;background:#fff;color:#e91e63;border:1px solid #e91e63;border-radius:4px;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
+th,td{padding:10px;border:1px solid #eee;text-align:left}
+dialog{margin:auto;padding:25px;border:0;border-radius:8px;width:320px}
+@media(max-width:700px){body{display:block}aside{width:auto}}
+</style>
+</head>
+<body>
+<aside>
+  <h3>Blush and Bloom</h3>
+  <a id="contacts" onclick="show('contacts')">👤 Contacts</a>
+  <a id="bookings" onclick="show('bookings')">📅 Bookings</a>
+  <a id="messages" onclick="show('messages')">💬 Messages</a>
+  <a href="home.html">🏠 Website</a>
+  <a onclick="logout()">🚪 Logout</a>
+</aside>
+<main><h2 id="title"></h2><div id="box"></div></main>
+<dialog id="pop"></dialog>
+<script src="auth.js"></script>
+<script>
+need("admin");
+let page = "contacts", people = [];
+
+function getPeople() {
+  const all = {};
+  [...load("bb_users"), ...load("bb_bookings"), ...load("bb_messages")].forEach(x => {
+    const email = x.email.toLowerCase();
+    all[email] = { email, name: all[email]?.name || x.name, phone: x.phone || all[email]?.phone || "" };
+  });
+  return Object.values(all);
+}
+
+function show(p) {
+  page = p;
+  document.querySelectorAll("aside a").forEach(a => a.className = a.id === p ? "on" : "");
+  title.textContent = p[0].toUpperCase() + p.slice(1);
+  if (p === "contacts") {
+    people = getPeople();
+    box.className = "grid";
+    box.innerHTML = people.map((c, i) => `<div class="card"><div class="avatar">${esc(c.name[0].toUpperCase())}</div>
+      <h4>${esc(c.name)}</h4><p>✉ ${esc(c.email)}</p><p>📞 ${esc(c.phone || "-")}</p>
+      <button onclick="profile(${i})">View Profile</button></div>`).join("") || "No contacts yet";
+  } else if (p === "bookings") {
+    box.className = "";
+    box.innerHTML = "<table><tr><th>Name</th><th>Service</th><th>Date</th><th>Status</th></tr>" +
+      load("bb_bookings").map(b => `<tr><td>${esc(b.name)}</td><td>${esc(b.service)}</td><td>${esc(b.date)}</td>
+      <td><select onchange="setStatus(${Number(b.id)}, this.value)">${["Pending","Confirmed","Done","Cancelled"]
+      .map(s => `<option ${s === b.status ? "selected" : ""}>${s}</option>`).join("")}</select></td></tr>`).join("") + "</table>";
+  } else {
+    box.className = "grid";
+    box.innerHTML = load("bb_messages").map(m => `<div class="card"><h4>${esc(m.name)}</h4>
+      <p>${esc(m.service)}</p><p>${esc(m.message)}</p></div>`).join("") || "No messages yet";
+  }
+}
+
+function profile(i) {
+  const c = people[i];
+  const list = load("bb_bookings").filter(b => b.email === c.email);
+  pop.innerHTML = `<h4>${esc(c.name)}</h4><p>${esc(c.email)}</p><br>` +
+    (list.map(b => `<p>${esc(b.service)} | ${esc(b.date)} | ${esc(b.status)}</p>`).join("") || "<p>No bookings</p>") +
+    `<button onclick="pop.close()">Close</button>`;
+  pop.showModal();
+}
+
+function setStatus(id, status) {
+  save("bb_bookings", load("bb_bookings").map(b => b.id === id ? { ...b, status } : b));
+}
+
+show(page);
+</script>
+</body>
+</html>
